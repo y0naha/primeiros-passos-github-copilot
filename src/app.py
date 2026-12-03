@@ -38,6 +38,42 @@ activities = {
       "schedule": "Segundas, quartas e sextas, 14h - 15h",
       "max_participants": 30,
       "participants": ["john@mergington.edu", "olivia@mergington.edu"]
+    },
+    "Clube de Vôlei": {
+        "description": "Aprenda técnicas de vôlei e participe de jogos em equipe",
+        "schedule": "Terças e quintas, 16h - 17h",
+        "max_participants": 20,
+        "participants": []
+    },
+    "Clube de Atletismo": {
+        "description": "Pratique corrida, salto e outras modalidades de atletismo",
+        "schedule": "Segundas e quartas, 16h - 17h",
+        "max_participants": 20,
+        "participants": []
+    },
+    "Clube de Teatro": {
+        "description": "Explore interpretação, improvisação e produção teatral",
+        "schedule": "Quartas, 15h30 - 17h",
+        "max_participants": 15,
+        "participants": []
+    },
+    "Oficina de Música": {
+        "description": "Aprenda música e pratique instrumentos em grupo",
+        "schedule": "Sextas, 15h30 - 17h",
+        "max_participants": 15,
+        "participants": []
+    },
+    "Clube de Ciências": {
+        "description": "Investigue questões científicas por meio de experiências e projetos",
+        "schedule": "Terças, 15h30 - 17h",
+        "max_participants": 15,
+        "participants": []
+    },
+    "Clube de Leitura": {
+        "description": "Leia e discuta obras literárias com outros estudantes",
+        "schedule": "Quintas, 15h30 - 17h",
+        "max_participants": 15,
+        "participants": []
    }
 }
 
@@ -62,6 +98,26 @@ def signup_for_activity(activity_name: str, email: str):
     # Get the specificy activity
     activity = activities[activity_name]
 
+    # Validate that the student is not already signed up
+    if email in activity["participants"]:
+        raise HTTPException(status_code=400, detail="Aluno já inscrito nesta atividade")
+
     # Add student
     activity["participants"].append(email)
     return {"message": f"{email} inscrito(a) em {activity_name} com sucesso"}
+
+
+@app.delete("/activities/{activity_name}/signup")
+def remove_participant(activity_name: str, email: str):
+    """Remove a student from an activity"""
+    if activity_name not in activities:
+        raise HTTPException(status_code=404, detail="Atividade não encontrada")
+
+    participants = activities[activity_name]["participants"]
+    if email not in participants:
+        raise HTTPException(status_code=404, detail="Aluno não inscrito nesta atividade")
+
+    while email in participants:
+        participants.remove(email)
+
+    return {"message": f"{email} removido(a) de {activity_name} com sucesso"}
